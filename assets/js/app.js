@@ -100,6 +100,7 @@ const checkUser = async (session) => {
         statusNav.style.display = "block";
         if(await checkTeacherDb()) {
             verifyNav.style.display = "none";
+            homeworkAdd.style.display = "flex";
             statusNav.src = "./assets/pictures/check.webp";
             statusNav.title = "ยืนยันสถานะครูแล้ว";
             if(!fixMode) {
@@ -582,6 +583,7 @@ homeworkSave.addEventListener("click", async () => {
 });
 
 homeworkAdd.addEventListener("click", () => {
+    delOverlay.style.display = "block";
     fixNotiTitle.textContent = `เพิ่ม`;
     formSubject.value = "";
     formDesc.value = "";
