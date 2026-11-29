@@ -656,10 +656,11 @@ nav div{
     padding: 0.4rem 0.2rem;
     border: none;
     border-radius: 5px;
+    gap: 0 0.25em;
     font-size: 0.8rem;
     font-family: "Sarabun";
-    color: var(--text_color);
-    background-color: var(--swap_color);
+    color: var(--swap_color);
+    background-color: var(--first_color);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.1s ease-out;
@@ -668,6 +669,12 @@ nav div{
 #swapButton:active{
     transform: scale(0.9);
     opacity: 50%;
+}
+
+#swapButton img{
+    aspect-ratio: 1/1;
+    height: 0.9rem;
+    object-fit: contain;
 }
 
 #fixButton{
@@ -979,6 +986,9 @@ nav div{
         border-radius: 10px;
         font-size: 1.4rem;
     }
+    #swapButton img{
+        height: 1.5rem;
+    }
     #delNotiTitle{
         margin-bottom: 0.8rem;
         font-size: 1.8rem;
@@ -1110,6 +1120,9 @@ nav div{
     #swapButton {
         padding: 0.4rem 2rem;
         font-size: 2rem;
+    } 
+    #swapButton img{
+        height: 1.9rem;
     }
     #homeworkDelNoti{
         width: 60%; 
@@ -1129,8 +1142,7 @@ nav div{
     }
     #homeworkForm input:focus{
         border: 4px solid var(--first_color);
-        box-shadow: 0 7px 0 var(--first_color);  
-    }
+        box-shadow: 0 7px 0 var(--first_color);
 }
 
 @media(min-width: 1280px){
@@ -1278,8 +1290,11 @@ nav div{
         transform: scale(1.1);
         opacity: 50%;
     }
+    #swapButton img{
+        height: 1.8rem;
+    }
     #homeworkDelNoti{
-        width: 45%;
+        width: 45%
     }
     #delNotiTitle{
         font-size: 1.8rem;
