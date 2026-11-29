@@ -399,6 +399,7 @@ nav div{
     color: var(--text_color);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    user-select: none;
 }
 
 .overlay{
@@ -612,6 +613,7 @@ nav div{
     color: var(--second_color);
     background-color: var(--first_color);
     -webkit-tap-highlight-color: transparent;
+    user-select: none;
 }
 
 #homeworkAdd:active{
@@ -1143,6 +1145,7 @@ nav div{
     #homeworkForm input:focus{
         border: 4px solid var(--first_color);
         box-shadow: 0 7px 0 var(--first_color);
+    }
 }
 
 @media(min-width: 1280px){
@@ -1294,7 +1297,7 @@ nav div{
         height: 1.8rem;
     }
     #homeworkDelNoti{
-        width: 45%
+        width: 45%;
     }
     #delNotiTitle{
         font-size: 1.8rem;
