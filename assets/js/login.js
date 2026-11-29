@@ -49,15 +49,15 @@ const emailCheck = () => {
     return false;
 };
 const passwordCheck = () => {
-    if(password.value.length>=8 && /[A-Z]/.test(password.value) && /[a-z]/.test(password.value) && /[0-9]/.test(password.value)) {
+    if(password.value.length >= 8) {
         errorPassword.style.display = "none";
         password.classList.remove("error-input");
         return true;
-    } else if(password.value.length === 0) {
+    } else if(password.value === "") {
         errorPassword.textContent = "*กรุณากรอกรหัสผ่าน"
         errorPassword.style.display = "block";
         password.classList.add("error-input");
-    } else if(password.value.length<8) {
+    } else if(password.value.length < 8) {
         errorPassword.textContent = "*รหัสผ่านต้องมีอย่างน้อย 8 ตัว"
         errorPassword.style.display = "block";
         password.classList.add("error-input");
@@ -146,6 +146,13 @@ submit.addEventListener("click", async (e) => {
             errorPassword.textContent = "*อีเมลหรือรหัสผ่านผิด";
             errorPassword.style.display = "block";
             password.classList.add("error-input");
+            
+            email.style.animation = "none";
+            void email.offsetWidth;
+            email.style.animation = "shake 0.3s ease-in-out";
+            password.style.animation = "none";
+            void password.offsetWidth;
+            password.style.animation = "shake 0.3s ease-in-out";
         };
         main.style.removeProperty("animation");
     };

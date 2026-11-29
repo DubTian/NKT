@@ -35,6 +35,7 @@
         <div class="descrip" id="firstElement">
             <p>เลือกวันที่เพื่อดูตารางเรียน</p>
         </div>
+
         <section id="outCalendar">
             <div class="set-calendar">
                 <div class="set" id="year">
@@ -48,6 +49,7 @@
                     <button id="monthGo">></button>
                 </div>
             </div>
+
             <div id="calendar">
                 <div class="calendar-block day-name">อา.</div>
                 <div class="calendar-block day-name">จ.</div>
@@ -106,13 +108,16 @@
                 <div class="calendar-block date block-day" id="date6-7">X</div>
             </div>
         </section>
+
         <div id="cellLine"></div>
+
         <section id="cell">
             <div id="cellHeader">
                 <h4 id="">ตารางเรียน</h4>
                 <h4 id="dateCellHeader"></h4>
                 <img class="miniButton" id="homeworkButton" src="" alt="การบ้าน" title="การบ้าน">
             </div>
+
             <div id="classCell">
                 <div class="cell-block cell-time">ชั่วโมงที่</div>
                 <div class="cell-block cell-hour">1</div>
@@ -153,6 +158,7 @@
                 <div class="cell-block cell-class"> <p id="class10-1">XXX</p><p id="class10-2">XXX</p><p id="class10-3">XX</p> </div>
                 <div class="cell-block cell-class"> <p id="class11-1">XXX</p><p id="class11-2">XXX</p><p id="class11-3">XX</p> </div>
             </div>
+
             <form id="classTypeForm">
                 <p>ตารางเรียนแบบที่:</p>
                 <div>
@@ -169,6 +175,7 @@
                 </div>
                 <button id="swapButton">สลับกับ</button>
             </form>
+
             <div>
                 <button class="button" id="fixButton">
                     <img src="./assets/pictures/pencil.webp" alt="">
@@ -179,18 +186,46 @@
                 </button>
             </div>
         </section>
+
         <div class="overlay" id="homeworkOverlay"></div>
     </main>
+
     <div id="homework">
-        <h1>การบ้าน <span id="homeworkDate"></span></h1>
+        <h1>
+            การบ้าน
+            <span id="homeworkDate"></span>
+            <button id="homeworkAdd"><span class="close-text">+</span></button>
+        </h1>
         <div id="homeworkTable"></div>
+        <div id="homeworkFix">
+            <button class="button" id="homeworkCancel">ยกเลิก</button>
+            <button class="button" id ="homeworkSave">บันทึก</button>
+        </div>
     </div>
+
     <div class="overlay" id="delOverlay"></div>
-    <div id="homeworkDelNoti">
+
+    <div class="noti" id="homeworkDelNoti">
         <label id="delNotiTitle"></label>
-        <button class="notiButton" id="delNotiFix">แก้ไข</button>
-        <button class="notiButton" id="delNotiDel">ลบ</button>
-        <button id="clossDelNoti">X</button>
+        <button class="noti-button" id= "delNotiFix">แก้ไข</button>
+        <button class="noti-button" id="delNotiDel">ลบ</button>
+        <button class="close-noti" id="closeDelNoti">X</button>
+    </div>
+
+    <div class="noti" id="homeworkFixNoti">
+        <label id="fixNotiTitle"></label>
+        <form id="homeworkForm">
+            <div>
+                <label for="formSubject">วิชา</label>
+                <input id="formSubject" type="text">
+            </div>
+            <div>
+                <label for="formDesc">การบ้าน</label>
+                <input id="formDesc" type="text">
+            </div>
+        </form>
+        <button class="noti-button" id="fixNotiSubmit">ยืนยัน</button>
+        <button class="close-noti" id="closeFixNoti">X</button>
     </div>
 </body>
 </html>

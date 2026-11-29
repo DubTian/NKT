@@ -34,6 +34,7 @@ const homeworkOverlay = document.getElementById("homeworkOverlay");
 const homework = document.getElementById("homework");
 const homeworkDate = document.getElementById("homeworkDate");
 const homeworkTable = document.getElementById("homeworkTable");
+const homeworkFix = document.getElementById("homeworkFix");
 
 const classTypeForm = document.getElementById("classTypeForm");
 const swapButton = document.getElementById("swapButton");
@@ -42,8 +43,18 @@ const submitFix = document.getElementById("submitFix");
 
 const homeworkDelNoti = document.getElementById("homeworkDelNoti");
 const delNotiTitle = document.getElementById("delNotiTitle");
-const clossDelNoti = document.getElementById("clossDelNoti");
+const delNotiFix = document.getElementById("delNotiFix");
+const delNotiDel = document.getElementById("delNotiDel");
+const homeworkAdd = document.getElementById("homeworkAdd");
+const closeDelNoti = document.getElementById("closeDelNoti");
 const delOverlay = document.getElementById("delOverlay");
+
+const homeworkFixNoti = document.getElementById("homeworkFixNoti");
+const fixNotiTitle = document.getElementById("fixNotiTitle");
+const formSubject = document.getElementById("formSubject");
+const formDesc = document.getElementById("formDesc");
+const fixNotiSubmit = document.getElementById("fixNotiSubmit");
+const closeFixNoti = document.getElementById("closeFixNoti");
 
 const cellClasses = document.querySelectorAll(".cell-class");
 const dates = document.querySelectorAll(".date");
@@ -177,14 +188,14 @@ const lastDate = (mv, yv) => {
     let yon = [3, 5, 8, 10];
 
     if(kom.includes(mv)){
-        return(31)
+        return(31);
     } else if(yon.includes(mv)) {
-        return(30)
+        return(30);
     } else {
         if((yv%4 === 0 && yv%100 !== 0) || year%400 === 0){
-            return(29)
+            return(29);
         } else {
-            return(28)
+            return(28);
         };
     };
 };
@@ -195,7 +206,6 @@ const beforeClassLoad = async (target) => {
         dateCount = target.textContent;
         currDate = `${yearCount-543}-${monthCount+1}-${dateCount}`;
         loadedClass = await loadDateClass(currDate);
-        loadedHomework = await loadDateHomework(currDate);
         
         if(!!loadedClass?.class_type) {
             formClassTypes[loadedClass.class_type-1].checked = true;
@@ -208,7 +218,6 @@ const beforeClassLoad = async (target) => {
 };
 
 const classLoad = async (day) => {
-    homeworkLoad();
     classDay.textContent = dayMap[day].nameThL;
     
     if(window.matchMedia("(min-width: 768px)").matches) {
@@ -247,11 +256,12 @@ const classLoad = async (day) => {
     };
 };
 
-const homeworkLoad = () => {
-    if(!!(loadedHomework)) {
-        document.documentElement.style.setProperty("--homework_row", `${loadedHomework.homework.length}`);
-        homeworkTable.innerHTML = "";
-        for(const item of loadedHomework.homework) {
+const homeworkLoad = async () => {
+    homeworkTable.innerHTML = `<div class="homework-title homework-head">วิชา</div><div class="homework-title homework-head">งาน</div>`;
+    if((preHomework[0]!==undefined) && !isDelHomework) {
+        document.documentElement.style.setProperty("--homework_row", `${preHomework.length}`);
+
+        for(const [i, item] of preHomework.entries()) {
             const titleDiv = document.createElement("div");
             const subDiv = document.createElement("div");
             titleDiv.textContent = item.subject;
@@ -259,28 +269,64 @@ const homeworkLoad = () => {
             titleDiv.className = "homework-title";
             subDiv.className = "homework-sub";
 
-            titleDiv.addEventListener("click", () => {
-                delOverlay.style.display = "block";
-                homeworkDelNoti.style.animation = "none";
-                homeworkDelNoti.offsetHeight;
-                homeworkDelNoti.style.animation = "push-noti 0.2s ease-out forwards";
-
-                delNotiTitle.textContent = item.subject;
-            })
+            if(await checkTeacherDb()) {
+                titleDiv.style.cursor= "pointer";
+                titleDiv.addEventListener("click", async () => {
+                    delOverlay.style.display = "block";
+                    homeworkDelNoti.style.animation = "none";
+                    homeworkDelNoti.offsetHeight;
+                    homeworkDelNoti.style.animation = "push-noti 0.2s ease-out forwards";
+                    delNotiTitle.textContent = item.subject;
+                    iFixHomework = i;
+                });
+            };
 
             homeworkTable.appendChild(titleDiv);
             homeworkTable.appendChild(subDiv);
         };
-    };
-}
+    } else if((!!loadedHomework) && !isDelHomework) {
+        document.documentElement.style.setProperty("--homework_row", `${loadedHomework.homework.length}`);
+
+        for(const [i, item] of loadedHomework.homework.entries()) {
+            const titleDiv = document.createElement("div");
+            const subDiv = document.createElement("div");
+            titleDiv.textContent = item.subject;
+            subDiv.textContent = item.desc;
+            titleDiv.className = "homework-title";
+            subDiv.className = "homework-sub";
+
+            if(await checkTeacherDb()) {
+                titleDiv.style.cursor= "pointer";
+                titleDiv.addEventListener("click", async () => {
+                    delOverlay.style.display = "block";
+                    homeworkDelNoti.style.animation = "none";
+                    homeworkDelNoti.offsetHeight;
+                    homeworkDelNoti.style.animation = "push-noti 0.2s ease-out forwards";
+                    delNotiTitle.textContent = item.subject;
+                    iFixHomework = i;
+                });
+            };
+
+            preHomework.push({
+                subject: item.subject,
+                desc: item.desc
+            });
+
+            homeworkTable.appendChild(titleDiv);
+            homeworkTable.appendChild(subDiv);
+        };
+    } else {
+        homeworkTable.innerHTML = "";
+    }
+};
 
 const termCheck = (mv, yv) => {
     if(mv>=4 && mv<=8) {
-        return(`${yv}-1`)
+        return(`${yv}-1`);
     } else if(mv>=9) {
-        return(`${yv}-2`)
+        return(`${yv}-2`);
     } else {
-        return(`${yv-1}-2`)
+        return(`${yv-1}-2`);
     };
 };
 
@@ -497,12 +543,16 @@ monthGo.addEventListener("click", async () => {
     calendarCal(monthCount, yearCount);
 });
 
-homeworkButton.addEventListener("click", () => {
-    homeworkOverlay.style.display = "block"
+homeworkButton.addEventListener("click", async () => {
+    homeworkFix.style.display = "none"
+    loadedHomework = await loadDateHomework(currDate);
+    preHomework = [];
+    homeworkLoad();
+
+    homeworkOverlay.style.display = "block";
     homework.style.animation = "none";
     void homework.offsetWidth;
     homework.style.animation = "slide-R-to-L 0.2s ease-out forwards";
-
     homeworkDate.innerHTML = `${dateCount}/${monthCount+1}/${yearCount}`;
 });
 
@@ -510,7 +560,109 @@ homeworkOverlay.addEventListener("click", () => {
     homework.style.animation = "none";
     void homework.offsetWidth;
     homework.style.animation = "slide-R-to-L 0.15s ease-out reverse forwards";
-    homeworkOverlay.style.display = "none"
+    homeworkOverlay.style.display = "none";
+});
+
+homeworkCancel.addEventListener("click", () => {
+    isDelHomework = false;
+    homeworkOverlay.click();
+    homeworkOverlay.inert = false;
+});
+
+homeworkSave.addEventListener("click", async () => {
+    if(preHomework[0] === undefined) {
+        await deleteHomework(currDate);
+    } else {
+        await saveHomework(currDate, preHomework);
+    };
+    
+    homeworkOverlay.click();
+    homeworkOverlay.inert = false;
+    isDelHomework = false;
+});
+
+homeworkAdd.addEventListener("click", () => {
+    fixNotiTitle.textContent = `เพิ่ม`;
+    formSubject.value = "";
+    formDesc.value = "";
+
+    homeworkFixNoti.style.animation = "none";
+    homeworkFixNoti.offsetHeight;
+    homeworkFixNoti.style.animation = "push-noti 0.2s ease-out forwards";
+    isAddHomework = true;
+});
+
+closeDelNoti.addEventListener("click", () => {
+    delOverlay.style.display = "none";
+    homeworkDelNoti.style.animation = "none";
+    homeworkDelNoti.offsetHeight;
+    homeworkDelNoti.style.animation = "push-noti 0.2s ease-out reverse forwards";
+});
+
+delNotiDel.addEventListener("click", () => {
+    homeworkOverlay.inert = true;
+    homeworkFix.style.display = "flex";
+    preHomework.splice(iFixHomework, 1);
+    if(preHomework[0] === undefined) isDelHomework = true;
+    homeworkLoad();
+    closeDelNoti.click();
+});
+
+delNotiFix.addEventListener("click", () => {
+    homeworkDelNoti.style.display = "none";
+    homeworkDelNoti.style.transform = "translateX(-50%) translateY(-50%) scale(0)";
+
+    fixNotiTitle.textContent = `แก้ไข ${delNotiTitle.textContent}`;
+    formSubject.value = preHomework[iFixHomework].subject;
+    formDesc.value = preHomework[iFixHomework].desc;
+
+    homeworkFixNoti.style.animation = "none";
+    homeworkFixNoti.offsetHeight;
+    homeworkFixNoti.style.animation = "push-noti 0.2s ease-out forwards";
+});
+
+fixNotiSubmit.addEventListener("click", () => {
+    if(formSubject.value === "") {
+        formSubject.style.animation = "none";
+        void formSubject.offsetWidth;
+        formSubject.style.animation = "shake 0.3s ease-in-out";
+        return;
+    };
+    if(formDesc.value === "") {
+        formDesc.style.animation = "none";
+        void formDesc.offsetWidth;
+        formDesc.style.animation = "shake 0.3s ease-in-out";
+        return;
+    };
+
+    homeworkOverlay.inert = true;
+    homeworkFix.style.display = "flex";
+    if(isAddHomework) {
+        preHomework.push({
+            subject: formSubject.value,
+            desc: formDesc.value
+        });
+        isAddHomework = false;
+        isDelHomework = false;
+    } else {
+        preHomework[iFixHomework] = {
+            subject: formSubject.value,
+            desc: formDesc.value
+        };
+    };
+    closeFixNoti.click();
+    homeworkLoad();
+});
+
+closeFixNoti.addEventListener("click", () => {
+    delOverlay.style.display = "none";
+    homeworkDelNoti.style.display = "flex";
+    homeworkDelNoti.style.animation = "none";
+    homeworkDelNoti.offsetHeight;
+
+    homeworkFixNoti.style.animation = "none";
+    homeworkFixNoti.offsetHeight;
+    homeworkFixNoti.style.animation = "push-noti 0.2s ease-out reverse forwards";
 });
 
 swapButton.addEventListener("click", e => {
@@ -672,11 +824,12 @@ submitFix.addEventListener("click", async () => {
     };
 });
 
-clossDelNoti.addEventListener("click", () => {
-    delOverlay.style.display = "none";
-    homeworkDelNoti.style.animation = "none";
-    homeworkDelNoti.offsetHeight;
-    homeworkDelNoti.style.animation = "push-noti 0.2s ease-out reverse forwards";
+window.addEventListener("keydown", (e) => {
+    if(e.code==="Space" || e.key==="") {
+        if(document.activeElement.tagName!=="INPUT" && document.activeElement.tagName!=="TEXTAREA") {
+            e.preventDefault();
+        };
+    };
 });
 
 mon.forEach((monJr) =>
@@ -783,8 +936,12 @@ let currDate;
 let term = termCheck(monthCount, yearCount);
 let fixMode = false;
 let swapMode = false;
+let isAddHomework = false;
+let isDelHomework = false;
 let loadedClass;
 let loadedHomework;
+let preHomework;
+let iFixHomework;
 let clickCellClasses = Array(11);
 
 year.textContent = yearCount;

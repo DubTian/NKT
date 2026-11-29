@@ -76,11 +76,11 @@ const passwordCheck = () => {
         errorPassword.style.display = "none";
         password.classList.remove("error-input");
         return true;
-    } else if(password.value.length === 0) {
+    } else if(password.value === "") {
         errorPassword.textContent = "*กรุณากรอกรหัสผ่าน"
         errorPassword.style.display = "block";
         password.classList.add("error-input");
-    } else if(password.value.length<8) {
+    } else if(password.value.length < 8) {
         errorPassword.textContent = "*รหัสผ่านต้องมีอย่างน้อย 8 ตัว"
         errorPassword.style.display = "block";
         password.classList.add("error-input");
@@ -100,11 +100,11 @@ const passwordAgainCheck = () => {
         errorPasswordAgain.style.display = "none";
         passwordAgain.classList.remove("error-input");
         return true;
-    } else if(passwordAgain.value==="") {
+    } else if(passwordAgain.value === "") {
         errorPasswordAgain.textContent = "*กรุณากรอกรหัสผ่านอีกครั้ง"
         errorPasswordAgain.style.display = "block";
         passwordAgain.classList.add("error-input");
-    } else if(passwordAgain.value!==password.value) {
+    } else if(passwordAgain.value !== password.value) {
         errorPasswordAgain.textContent = "*กรุณากรอกรหัสผ่านที่เหมือนกัน"
         errorPasswordAgain.style.display = "block";
         passwordAgain.classList.add("error-input");
