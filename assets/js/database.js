@@ -163,24 +163,35 @@ export const loadDateClass = async (date) => {
     };
 };
 
-export const saveClass = async (date, classType, subject) => {
-    if(subject === null) {
+export const saveClass = async (date, classType, subject, dayType) => {
+    if(dayType !== "ปกติ") {
         const { error } = await db.from("class_changes")
             .upsert(
-                {date: date, class_type: classType},
+                {date: date, class_type: classType, day_type: dayType},
                 {onConflict: "date"}
             );
         if(error) {
             console.error("Error", error);
         };
     } else {
-        const { error } = await db.from("class_changes")
-            .upsert(
-                {date: date, class_type: classType, class: subject},
-                {onConflict: "date"}
-            );
-        if(error) {
-            console.error("Error", error);
+        if(subject === null) {
+            const { error } = await db.from("class_changes")
+                .upsert(
+                    {date: date, class_type: classType, day_type: dayType},
+                    {onConflict: "date"}
+                );
+            if(error) {
+                console.error("Error", error);
+            };
+        } else {
+            const { error } = await db.from("class_changes")
+                .upsert(
+                    {date: date, class_type: classType, class: subject, day_type: dayType},
+                    {onConflict: "date"}
+                );
+            if(error) {
+                console.error("Error", error);
+            };
         };
     };
 };

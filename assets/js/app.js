@@ -40,6 +40,7 @@ const classTypeForm = document.getElementById("classTypeForm");
 const swapButton = document.getElementById("swapButton");
 const fixButton = document.getElementById("fixButton");
 const submitFix = document.getElementById("submitFix");
+const dayTypeForm = document.getElementById("dayTypeForm");
 
 const homeworkDelNoti = document.getElementById("homeworkDelNoti");
 const delNotiTitle = document.getElementById("delNotiTitle");
@@ -208,12 +209,14 @@ const beforeClassLoad = async (target) => {
         currDate = `${yearCount-543}-${monthCount+1}-${dateCount}`;
         loadedClass = await loadDateClass(currDate);
         
-        if(!!loadedClass?.class_type) {
+        if(!!loadedClass) {
+            dayTypeForm.value = loadedClass.day_type;
             formClassTypes[loadedClass.class_type-1].checked = true;
         } else {
+            dayTypeForm.value = "ปกติ";
             formClassTypes[0].checked = true;
         };
-        
+
         formClassTypes.forEach((formClassType) => formClassType.dispatchEvent(new Event("change")));
     };
 };
@@ -239,7 +242,7 @@ const classLoad = async (day) => {
             item.teacher.innerHTML = result[day-1].class[i].teacher;
             item.room.innerHTML = result[day-1].class[i].room;
         };
-        if(!!loadedClass?.class) {  
+        if(!!loadedClass?.class) {
             for(const [i, item] of classes.entries()) {
                 if(loadedClass.class[i] !== null) {
                     item.subject.innerHTML = loadedClass.class[i].subject;
@@ -247,6 +250,13 @@ const classLoad = async (day) => {
                     item.room.innerHTML = loadedClass.class[i].room;
                 };
             };  
+        };
+        if(dayTypeForm.value !== "ปกติ") {
+            for(const item of classes) {
+                item.subject.innerHTML = "&nbsp;";
+                item.teacher.innerHTML = dayTypeForm.value;
+                item.room.innerHTML = "&nbsp;";
+            };
         };
     } else {
         for(const item of classes) {
@@ -341,21 +351,23 @@ const termChange = async (mv, yv) => {
 const clickFixCellClasses = target => {
     const truth = target.style.backgroundColor === "var(--soft_important)";
 
-    for(const item of cellClasses) {
-        item.style.backgroundColor = "var(--soft_soft_important)";
-        item.style.boxShadow = "none";
-    };
+    if(dayTypeForm.value === "ปกติ") {
+        for(const item of cellClasses) {
+            item.style.backgroundColor = "var(--soft_soft_important)";
+            item.style.boxShadow = "none";
+        };
 
-    if(truth) {
-        swapButton.style.display = "none";
-        submitFix.inert = false;
-        submitFix.style.backgroundColor = "var(--submit_color)";
-    } else {
-        target.style.backgroundColor = "var(--soft_important)";
-        target.style.boxShadow = "0 0 1.5rem 0.5rem var(--soft_important)";
-        swapButton.style.display = "flex";
-        submitFix.inert = true;
-        submitFix.style.backgroundColor = "var(--heavy_submit)";
+        if(truth) {
+            swapButton.style.display = "none";
+            submitFix.inert = false;
+            submitFix.style.backgroundColor = "var(--submit_color)";
+        } else {
+            target.style.backgroundColor = "var(--soft_important)";
+            target.style.boxShadow = "0 0 1.5rem 0.5rem var(--soft_important)";
+            swapButton.style.display = "flex";
+            submitFix.inert = true;
+            submitFix.style.backgroundColor = "var(--heavy_submit)";
+        };
     };
 };
 
@@ -392,6 +404,7 @@ const swapA = () => {
             swapMode = true;
             swapButton.textContent = "ตกลง";
             swapButton.style.display = "none";
+            dayTypeForm.style.display = "none";
 
             for(const [j, target] of cellClasses.entries()) {
                 target.removeEventListener("click", clickCellClasses[j]);
@@ -412,6 +425,10 @@ const swapA = () => {
 const swapB = () => {
     for(const [i, item] of cellClasses.entries()) {
         if(item.style.backgroundColor === "var(--soft_important)") {
+            const part1 = fixClass[0].date.split("-").map(Number);
+            const part2 = currDate.split("-").map(Number);
+            if(termCheck(part1[1]-1, part1[0]+543) !== termCheck(part2[1]-1, part2[0]+543)) return;
+
             fixClass[1].date = currDate;
             fixClass[1].class = i+1;
             fixClass[1].subject = classes[i].subject.textContent;
@@ -469,6 +486,7 @@ const swapB = () => {
                 };
             };
 
+            dayTypeForm.style.display = "flex";
             swapButton.style.display = "none";
             submitFix.inert = false;
             submitFix.style.backgroundColor = "var(--submit_color)";
@@ -687,13 +705,16 @@ fixButton.addEventListener("click", async () => {
         homeworkButton.style.display = "none";
         fixButton.style.display = "none";
         submitFix.style.display = "flex";
+        dayTypeForm.style.display = "flex";
         classTypeForm.style.display = "flex";
 
-        for(const [i, cellClass] of cellClasses.entries()) {
-            clickCellClasses[i] = () => clickFixCellClasses(cellClass);
-            cellClass.style.cursor = "pointer";
-            cellClass.style.backgroundColor = "var(--soft_soft_important)";
-            cellClass.addEventListener("click", clickCellClasses[i]);
+        if(dayTypeForm.value === "ปกติ") {
+            for(const [i, cellClass] of cellClasses.entries()) {
+                clickCellClasses[i] = () => clickFixCellClasses(cellClass);
+                cellClass.style.cursor = "pointer";
+                cellClass.style.backgroundColor = "var(--soft_soft_important)";
+                cellClass.addEventListener("click", clickCellClasses[i]);
+            };
         };
     };
 });
@@ -714,6 +735,7 @@ submitFix.addEventListener("click", async () => {
         homeworkButton.style.display = "flex";
         fixButton.style.display = "flex";
         submitFix.style.display = "none";
+        dayTypeForm.style.display = "none";
         swapButton.style.display = "none";
         classTypeForm.style.display = "none";
 
@@ -724,7 +746,7 @@ submitFix.addEventListener("click", async () => {
             cellClass.removeEventListener("click", clickCellClasses[i]);
         };
 
-        if(!notSubject) {
+        if(!notSubject && result[0]!==undefined) {
             let og = result[(new Date(fix[0].date).getDay())-1].class;
             let now = await loadDateClass(fix[0].date);
             for(const [i, item] of fix[0].class.entries()) {
@@ -776,27 +798,33 @@ submitFix.addEventListener("click", async () => {
             };
         };
 
-        if(notSubject) {
-            if(selectedType.value!=1 && selectedType.value!=loadedClass?.class_type) {
-                await saveClass(currDate, selectedType.value, null);
-            } else if(selectedType.value==1 && loadedClass?.class && loadedClass.class_type!=1) {
-                await saveClass(currDate, selectedType.value, null);
-            } else if(selectedType.value==1 && !(await loadDateClass(currDate))?.class) {
-                await deleteClass(currDate);
-            };
-        } else {
-            if(sameDay) {
-                if(!duplicateClass[0]) {
-                    await saveClass(fix[0].date, selectedType.value, fix[0].class)
-                } else if(selectedType.value==1 && duplicateClass[0]) {
+        if(dayTypeForm.value!=="ปกติ" && result[0]!==undefined) {
+            await saveClass(currDate, selectedType.value, null, dayTypeForm.value);
+        } else if(result[0]!==undefined) {
+            if(notSubject) {
+                if(selectedType.value!=1 && selectedType.value!=loadedClass?.class_type) {
+                    await saveClass(currDate, selectedType.value, null, dayTypeForm.value);
+                } else if(selectedType.value==1 && loadedClass?.class && loadedClass.class_type!=1) {
+                    await saveClass(currDate, selectedType.value, null, dayTypeForm.value);
+                } else if(dayTypeForm.value!==loadedClass?.day_type && loadedClass?.class) {
+                    await saveClass(currDate, selectedType.value, null, dayTypeForm.value);
+                } else if(selectedType.value==1 && !(await loadDateClass(currDate))?.class && dayTypeForm.value==="ปกติ") {
                     await deleteClass(currDate);
                 };
             } else {
-                for(const [i, item] of duplicateClass.entries()) {
-                    if(!item) {
-                        await saveClass(fix[i].date, selectedType.value, fix[i].class);
-                    } else if(selectedType.value==1) {
-                        await deleteClass(fix[i].date);
+                if(sameDay) {
+                    if(!duplicateClass[0]) {
+                        await saveClass(fix[0].date, selectedType.value, fix[0].class, dayTypeForm.value)
+                    } else if(selectedType.value==1 && duplicateClass[0] && dayTypeForm.value==="ปกติ") {
+                        await deleteClass(currDate);
+                    };
+                } else {
+                    for(const [i, item] of duplicateClass.entries()) {
+                        if(!item) {
+                            await saveClass(fix[i].date, selectedType.value, fix[i].class, dayTypeForm.value);
+                        } else if(selectedType.value==1 && dayTypeForm.value==="ปกติ") {
+                            await deleteClass(fix[i].date);
+                        };
                     };
                 };
             };
@@ -820,6 +848,28 @@ submitFix.addEventListener("click", async () => {
             date.inert = false;
         };
         main.style.removeProperty("animation");
+    };
+});
+
+dayTypeForm.addEventListener("change", () => {
+    classLoad(new Date(currDate).getDay());
+    if(dayTypeForm.value !== "ปกติ") {
+        for(const item of cellClasses) {
+            item.style.removeProperty("background-color");
+            item.style.removeProperty("box-shadow");
+            item.style.removeProperty("cursor");
+        };
+        swapButton.style.display = "none";
+        submitFix.inert = false;
+        submitFix.style.backgroundColor = "var(--submit_color)";
+    } else {
+        for(const [i, item] of cellClasses.entries()) {
+            item.removeEventListener("click", clickCellClasses[i]);
+            clickCellClasses[i] = () => clickFixCellClasses(item);
+            item.style.cursor = "pointer";
+            item.style.backgroundColor = "var(--soft_soft_important)";
+            item.addEventListener("click", clickCellClasses[i]);
+        };
     };
 });
 
