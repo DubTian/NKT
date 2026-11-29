@@ -21,9 +21,11 @@
     --soft_important: #FF3044;
     --soft_soft_important: #FF4A5C;
     --heavy_important: #A3121E;
+    --heavy_submit: #32D91A;
     --button_active: #D4D4D4;
 
     --header_height: 0px;
+    --homework_row: 0;
 }
 
 html{
@@ -55,7 +57,7 @@ nav{
 nav a{
     padding: 0.2rem 0.4rem;
     border-radius: 5px;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: 400;
     text-decoration: none;
     color: var(--text_color);
@@ -239,6 +241,26 @@ nav div{
     cursor: default;
 }
 
+.miniButton {
+    position: absolute;
+    right: 2%;
+    aspect-ratio: 1/1;
+    border-radius: 4px;
+    height: 1.2rem;
+    background-color: var(--swap_color);
+    cursor: pointer;
+    transition: transform 0.15s ease-out;
+}
+
+.miniButton:hover {
+    transform: scale(1.1);
+}
+
+.miniButton:active {
+    transform: scale(0.9);
+    opacity: 50%;
+}
+
 .cell-block{
     display: flex;
     flex-direction: column;
@@ -266,19 +288,49 @@ nav div{
     cursor: pointer;
 }
 
+.homework-title{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    padding: 0.4em 0.2em;
+    font-size: 0.7rem;
+    font-weight: 500;
+    outline: 0.1rem solid var(--first_color);
+    background-color: var(--second_color);
+    word-break: break-word;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.homework-sub{
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0.4em 0.8em;
+    font-size: 0.5rem;
+    outline: 0.1rem solid var(--first_color);
+    background-color: var(--second_color);
+    word-break: break-word;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.homework-head{
+    background-color: var(--soft_first);
+}
+
 .button{
     display: none;
     justify-content: center;
     align-items: center;
-    min-width: 12%;
-    padding: 0.3rem 1.5rem;
+    min-width: 50%;
+    padding: 0.4rem 1.5rem;
     border: none;
     border-radius: 5px;
     margin: 2rem auto 0;
     gap: 0 0.25em;
     font-family: "Sarabun";
     font-size: 0.8rem;
-    font-weight: 200;
+    font-weight: 400;
     letter-spacing: 0.05rem;
     color: var(--hover_second);
     background: transparent;
@@ -296,6 +348,68 @@ nav div{
     aspect-ratio: 1/1;
     height: 1.07rem;
     object-fit: contain;
+}
+
+.noti{
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-50%) scale(0);
+    border: var(--first_color) solid 3px;
+    border-radius: 5px;
+    padding: 2rem 1rem 1.4rem;
+    font-family: "Noto Sans Thai";
+    white-space: nowrap;
+    color: var(--text_color);
+    background-color: var(--second_color);
+}
+
+.noti-button{
+    width: 100%;
+    margin: 0.6em 0;
+    border: none;
+    border-radius: 9999px;
+    padding: 0.4em 0.8em;
+    font-size: 1.1rem;
+    font-family: "Noto Sans Thai";
+    background-color: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.noti-button:active{
+    transform: scale(0.9);
+    opacity: 50%;
+}
+
+.close-noti{
+    position: absolute;
+    top: 2%;
+    right: 4%;
+    outline: none;
+    border: none;
+    font-size: 1.8rem;
+    font-family: inherit;
+    text-align: center;
+    color: var(--text_color);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.overlay{
+    display: none;
+    position: fixed;
+    top: 0%;
+    left: 0%;
+    height: 100vh;
+    width: 100%;
+    background-color: var(--text_color);
+    opacity: 0.4;
 }
 
 #homeLogo{
@@ -392,13 +506,14 @@ nav div{
     display: none;
     margin: 0 0.75rem 1.5rem;
     font-family: "Sarabun";
-    font-size: 0.32rem;
+    font-size: 0.3rem;
     font-weight: 400;
 }
 
 #cellHeader{
     display: flex;
     justify-content: center;
+    position: relative;
     margin-bottom: 1rem;
 }
 
@@ -408,11 +523,105 @@ nav div{
     font-weight: 450;
 }
 
+#cellButton{
+    display: none;
+}
+
 #classCell{
     display: grid;
     grid-template-columns: 2.5fr repeat(11, 3.5fr);
     grid-template-rows: repeat(2, 0.5fr) 1.5fr;
     width: 100%;
+}
+
+#homework{
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 55%;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    padding: 2% 2% 3%;
+    border-left: 2px solid var(--first_color);
+    gap: 1rem;
+    font-family: "Sarabun";
+    transform: translateX(100%);
+    scrollbar-color: var(--first_color) var(--second_color);
+    background-color: var(--second_color);
+}
+
+#homework h1{
+    position: relative;
+    font-family: "Noto Sans Thai";
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+#homeworkTable{
+    display: grid;
+    grid-template-columns: 2fr 5fr;
+    grid-template-rows: 0.5fr repeat(var(--homework_row), 1fr);
+    width: 90%;
+}
+
+#homeworkFix{
+    display: none;
+    flex-direction: column;
+    justify-content: end;
+    height: 20%;
+    width: 90%;
+    margin-top: auto;
+    gap: 1rem;
+}
+
+#homeworkCancel{
+    display: flex;
+    margin: 0;
+    border: 2px solid var(--submit_color);
+    color: var(--submit_color);
+    background-color: var(--second_color);
+}
+
+#homeworkSave{
+    display: flex;
+    margin: 0;
+    border: 2px solid var(--submit_color);
+    background-color: var(--submit_color);
+}
+
+#homeworkAdd{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 0;
+    right: -20%;
+    aspect-ratio: 1/1;
+    width: 1.5em;
+    outline: none;
+    border: none;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--second_color);
+    background-color: var(--first_color);
+    -webkit-tap-highlight-color: transparent;
+}
+
+#homeworkAdd:active{
+    transform: scale(0.9);
+    opacity: 50%;
+}
+
+#homeworkOverlay{
+    z-index: 1;
+    cursor: pointer;
 }
 
 #classTypeForm{
@@ -477,44 +686,76 @@ nav div{
     background-color: var(--submit_color);
 }
 
-#overlay{
-    z-index: 1;
-    display: none;
-    position: fixed;
-    top: 0%;
-    left: 0%;
-    height: 100vh;
-    width: 100%;
-    background-color: var(--text_color);
-    opacity: 0.4;
-}
-
-#verifyNoti{
+#delOverlay{
     z-index: 2;
-    position: fixed;
-    top: 40%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-50%) scale(0);
-    padding: 3rem 2rem;
-    border: var(--first_color) solid 3px;
-    border-radius: 5px;
-    font-family: "Noto Sans Thai";
-    font-size: 1.5rem;
-    white-space: nowrap;
-    color: var(--text_color);
-    background-color: var(--second_color);
 }
 
-#clossNoti{
-    position: absolute;
-    top: 2%;
-    right: 4%;
+#homeworkDelNoti{
+    width: 70%;
+}
+
+#delNotiTitle{
+    margin-bottom: 0.7rem;
+    font-size: 1.3rem;
+}
+
+#delNotiFix{
+    color: var(--important_color);
+    border: 2px solid var(--important_color);
+}
+
+#delNotiDel{
+    color: var(--second_color);
+    background-color: var(--important_color);
+    border: 2px solid var(--important_color);
+}
+
+#homeworkFixNoti{
+    width: 85%;
+}
+
+#fixNotiTitle{
+    font-size: 1.6rem;
+    font-weight: 500;
+}
+
+#homeworkForm{
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(2, 1fr);
+    row-gap: 0.5rem;
+    width: 90%;
+    margin: 0.8rem 0 1.2rem;
+}
+
+#homeworkForm div{
+    display: flex;
+    flex-direction: column;
+}
+
+#homeworkForm input{
+    width: 100%;
+    padding: 0.4em 0.6em;
+    border: 2px solid var(--haevy_heavy_second);
+    border-radius: 10px;
+    margin: 0;
+    font-family: "Noto Sans Thai";
+    font-size: 0.8rem;
+    box-shadow: 0 2px 0 var(--haevy_heavy_second);
+    transition:
+        border 0.1s ease-out,
+        box-shadow 0.08s ease-out;
+}
+
+#homeworkForm input:focus{
     outline: none;
-    border: none;
-    font-size: 1.8rem;
-    font-family: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+    border: 2px solid var(--first_color);
+    box-shadow: 0 4px 0 var(--first_color);
+}
+
+#fixNotiSubmit{
+    color: var(--text_color);
+    background-color: var(--submit_color);
 }
 
 @keyframes loading{
@@ -535,6 +776,15 @@ nav div{
     }
 }
 
+@keyframes slide-R-to-L{
+    0%{
+        transform: translateX(100%);
+    }
+    100%{
+        transform: translateX(0);
+    }
+}
+
 @keyframes push-noti{
     0%{
         transform: translateX(-50%) translateY(-50%) scale(0); 
@@ -544,12 +794,15 @@ nav div{
     }
 }
 
-@keyframes out-noti{
-    0%{
-        transform: translateX(-50%) translateY(-50%) scale(1); 
+@keyframes shake{
+    0%, 100% {
+        transform: translateX(0);
     }
-    100%{
-        transform: translateX(-50%) translateY(-50%) scale(0); 
+    20%, 60% {
+        transform: translateX(-6px);
+    }
+    40%, 80% {
+        transform: translateX(6px);
     }
 }
 
@@ -612,11 +865,23 @@ nav div{
     .out-month:hover{
         font-size: 2rem;
     }
+    .miniButton {
+        height: 2.4rem;
+        border-radius: 8px;
+    }
     .cell-hour{
         font-size: 0.7rem;
     }
     .cell-time{
         font-size: 0.5rem;
+    }
+    .homework-title{
+        font-size: 1rem;
+        outline: 0.15rem solid var(--first_color);
+    }
+    .homework-sub{
+        font-size: 0.8rem;
+        outline: 0.15rem solid var(--first_color);
     }
     .button{
         min-width: 15%;
@@ -624,10 +889,16 @@ nav div{
         padding: 0.6rem 2.5rem;
         margin-top: 3rem;
         font-size: 1.5rem;
-        font-weight: 300;
     }
     .button img{
         height: 2rem;
+    }
+    .noti{
+        border-radius: 10px;
+        padding: 3rem 3rem 2.1rem;
+    }
+    .close-noti{
+        font-size: 2.5rem;
     }
     #homeLogo {
         height: 3rem;
@@ -680,6 +951,33 @@ nav div{
         grid-template-columns: 2.5fr repeat(11, 3.5fr);
         grid-template-rows: repeat(2, 1.5fr) 4fr;
     }
+    #homework{
+        width: 55%;
+        border-left: 3px solid var(--first_color);
+        gap: 1.5rem;
+    }
+    #homework h1{
+        font-size: 2rem;
+        font-weight: 600;
+    }
+    #homeworkFix{
+        flex-direction: row;
+        justify-content: space-evenly;
+        height: auto;
+        width: 100%;
+        gap: 0;
+    }
+    #homeworkCancel{
+        width: 40%;
+        border: 3px solid var(--submit_color);
+    }
+    #homeworkSave{
+        width: 40%;
+        border: 3px solid var(--submit_color);
+    }
+    #homeworkAdd{
+        font-size: 1.6rem;
+    }
     #classTypeForm{
         font-size: 1.4rem;
     }
@@ -691,13 +989,39 @@ nav div{
     #swapButton img{
         height: 1.5rem;
     }
-    #verifyNoti{
-        padding: 4rem 4rem;
-        border-radius: 10px;
-        font-size: 3rem;
+    #delNotiTitle{
+        margin-bottom: 0.8rem;
+        font-size: 1.8rem;
     }
-    #clossNoti{
-        font-size: 2.5rem;
+    #delNotiFix{
+        border: 3px solid var(--important_color);
+    }
+    #delNotiDel{
+        border: 3px solid var(--important_color);
+    }
+    #homeworkFixNoti{
+        width: 80%;
+    }
+    #fixNotiTitle{
+        font-size: 2rem;
+    }
+    #homeworkForm{
+        grid-template-columns: 3fr 7fr;
+        grid-template-rows: 1fr;
+        column-gap: 1rem;
+        row-gap: 0;
+        width: 100%;
+        margin: 1.2rem 0 1.5rem;
+    }
+    #homeworkForm input{
+        border: 3px solid var(--haevy_heavy_second);
+        margin: 0.5rem 0;
+        font-size: 1rem;
+        box-shadow: 0 4px 0 var(--haevy_heavy_second);  
+    }
+    #homeworkForm input:focus{
+        border: 3px solid var(--first_color);
+        box-shadow: 0 6px 0 var(--first_color);  
     }
 }
 
@@ -716,17 +1040,30 @@ nav div{
     .calendar-block{
         outline: 0.25vw solid var(--first_color);
     }
+    .miniButton {
+        height: 3.5rem;
+        border-radius: 10px;
+    }
     .cell-hour{
         font-size: 1rem;
     }
     .cell-time{
         font-size: 0.75rem;
     }
+    .homework-title{
+        font-size: 1.2rem;
+    }
+    .homework-sub{
+        font-size: 1rem;
+    }
     .button{
         min-width: 25%;
         padding: 0.8rem 3rem;
         margin-top: 5rem;
         font-weight: 400;
+    }
+    .noti-button{
+        font-size: 1.4rem;
     }
     #homeLogo {
         height: 4rem;
@@ -766,16 +1103,46 @@ nav div{
         grid-template-columns: 2.5fr repeat(11, 3.5fr);
         grid-template-rows: repeat(2, 1fr) 2fr;
     }
+    #homework{
+        padding: 1.7% 1.7% 2.5%;
+        gap: 1.7rem;
+    }
+    #homework h1{
+        font-size: 2.3rem;
+    }
+    #homeworkAdd{
+        right: -30%;
+        font-size: 2rem;
+    }
     #classTypeForm{
         font-size: 1.7rem;
     }
     #swapButton {
         padding: 0.4rem 2rem;
         font-size: 2rem;
-    }
+    } 
     #swapButton img{
         height: 1.9rem;
     }
+    #homeworkDelNoti{
+        width: 60%; 
+    }
+    #delNotiTitle{
+        font-size: 2rem;
+    }
+    #homeworkFixNoti{
+        width: 75%;
+    }
+    #fixNotiTitle{
+        font-size: 3rem;
+    }
+    #homeworkForm input{
+        border: 4px solid var(--haevy_heavy_second);
+        box-shadow: 0 5px 0 var(--haevy_heavy_second);  
+    }
+    #homeworkForm input:focus{
+        border: 4px solid var(--first_color);
+        box-shadow: 0 7px 0 var(--first_color);
 }
 
 @media(min-width: 1280px){
@@ -830,6 +1197,12 @@ nav div{
     .cell-time{
         font-size: clamp(1rem, 1.17vw, 1.3rem);
     }
+    .homework-title{
+        font-size: 1.1rem;
+    }
+    .homework-sub{
+        font-size: 0.9rem;
+    }
     .button{
         min-width: 20%;
         padding: 0.4rem 2.5rem;
@@ -844,6 +1217,15 @@ nav div{
     }
     .button img{
         height: 2.27rem;
+    }
+    .noti{
+        padding: 2.5rem 3rem 1.6rem;
+    }
+    .noti-button{
+        font-size: 1.3rem;
+    }
+    .close-noti{
+        font-size: 1.8rem;
     }
     #homeLogo {
         height: 3rem;
@@ -883,6 +1265,17 @@ nav div{
         grid-template-columns: 2.5fr repeat(11, 3.5fr);
         grid-template-rows: repeat(2, 1.2fr) 2.5fr;
     }
+    #homework{
+        padding: 1% 1% 1.5%;
+        gap: 1.5rem;
+    }
+    #homework h1{
+        font-size: 1.7rem;
+    }
+    #homeworkAdd{
+        right: -25%;
+        font-size: 1.6rem;
+    }
     #classTypeForm{
         font-size: 1.4rem;
     }
@@ -900,12 +1293,27 @@ nav div{
     #swapButton img{
         height: 1.8rem;
     }
-    #verifyNoti{
-        padding: 2.5rem 3rem;
-        border-radius: 10px;
+    #homeworkDelNoti{
+        width: 45%
+    }
+    #delNotiTitle{
+        font-size: 1.8rem;
+    }
+    #homeworkFixNoti{
+        width: 55%;
+    }
+    #fixNotiTitle{
         font-size: 2.2rem;
     }
-    #clossNoti{
-        font-size: 1.8rem;
+    #homeworkForm input{
+        min-height: 2.2rem;
+        border: 3px solid var(--haevy_heavy_second);
+        padding: 0.7rem;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 0 var(--haevy_heavy_second);
+    }
+    #homeworkForm input:focus{ 
+        border: 3px solid var(--first_color);
+        box-shadow: 0 6px 0 var(--first_color);  
     }
 }

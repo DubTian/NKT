@@ -6,7 +6,10 @@ import {
     loadNormalClass,
     loadDateClass,
     saveClass,
-    deleteClass
+    deleteClass,
+    loadDateHomework,
+    saveHomework,
+    deleteHomework
 } from "./database.js";
 
 const signUpNav = document.getElementById("signUpNav");
@@ -26,14 +29,32 @@ const cell = document.getElementById("cell");
 const dateCellHeader = document.getElementById("dateCellHeader");
 const classDay = document.getElementById("classDay");
 
+const homeworkButton = document.getElementById("homeworkButton");
+const homeworkOverlay = document.getElementById("homeworkOverlay");
+const homework = document.getElementById("homework");
+const homeworkDate = document.getElementById("homeworkDate");
+const homeworkTable = document.getElementById("homeworkTable");
+const homeworkFix = document.getElementById("homeworkFix");
+
 const classTypeForm = document.getElementById("classTypeForm");
 const swapButton = document.getElementById("swapButton");
 const fixButton = document.getElementById("fixButton");
 const submitFix = document.getElementById("submitFix");
 
-const overlay = document.getElementById("overlay");
-const verifyNoti = document.getElementById("verifyNoti");
-const clossNoti = document.getElementById("clossNoti");
+const homeworkDelNoti = document.getElementById("homeworkDelNoti");
+const delNotiTitle = document.getElementById("delNotiTitle");
+const delNotiFix = document.getElementById("delNotiFix");
+const delNotiDel = document.getElementById("delNotiDel");
+const homeworkAdd = document.getElementById("homeworkAdd");
+const closeDelNoti = document.getElementById("closeDelNoti");
+const delOverlay = document.getElementById("delOverlay");
+
+const homeworkFixNoti = document.getElementById("homeworkFixNoti");
+const fixNotiTitle = document.getElementById("fixNotiTitle");
+const formSubject = document.getElementById("formSubject");
+const formDesc = document.getElementById("formDesc");
+const fixNotiSubmit = document.getElementById("fixNotiSubmit");
+const closeFixNoti = document.getElementById("closeFixNoti");
 
 const cellClasses = document.querySelectorAll(".cell-class");
 const dates = document.querySelectorAll(".date");
@@ -167,14 +188,14 @@ const lastDate = (mv, yv) => {
     let yon = [3, 5, 8, 10];
 
     if(kom.includes(mv)){
-        return(31)
+        return(31);
     } else if(yon.includes(mv)) {
-        return(30)
+        return(30);
     } else {
         if((yv%4 === 0 && yv%100 !== 0) || year%400 === 0){
-            return(29)
+            return(29);
         } else {
-            return(28)
+            return(28);
         };
     };
 };
@@ -191,13 +212,19 @@ const beforeClassLoad = async (target) => {
         } else {
             formClassTypes[0].checked = true;
         };
-            
+        
         formClassTypes.forEach((formClassType) => formClassType.dispatchEvent(new Event("change")));
     };
 };
 
 const classLoad = async (day) => {
-    classDay.textContent = dayThNames[day];
+    classDay.textContent = dayMap[day].nameThL;
+    
+    if(window.matchMedia("(min-width: 768px)").matches) {
+        dateCellHeader.innerHTML = `&nbsp;${dayMap[day].nameThS}&nbsp;${dateCount}&nbsp;${monthNames[monthCount]}&nbsp;${yearCount}`;
+    } else {
+        dateCellHeader.innerHTML = `&nbsp;${dayMap[day].nameThS}&nbsp;${dateCount}/${monthCount+1}/${yearCount}`;
+    };
 
     for(const item of classes) {
         item.subject.innerHTML = "&nbsp;";
@@ -205,11 +232,11 @@ const classLoad = async (day) => {
         item.room.innerHTML = "&nbsp;";
     };
 
-    if(result[day]) {
+    if(result[day-1]) {
         for(const [i, item] of classes.entries()) {
-            item.subject.innerHTML = result[day].class[i].subject;
-            item.teacher.innerHTML = result[day].class[i].teacher;
-            item.room.innerHTML = result[day].class[i].room;
+            item.subject.innerHTML = result[day-1].class[i].subject;
+            item.teacher.innerHTML = result[day-1].class[i].teacher;
+            item.room.innerHTML = result[day-1].class[i].room;
         };
         if(!!loadedClass?.class) {  
             for(const [i, item] of classes.entries()) {
@@ -229,13 +256,77 @@ const classLoad = async (day) => {
     };
 };
 
+const homeworkLoad = async () => {
+    homeworkTable.innerHTML = `<div class="homework-title homework-head">วิชา</div><div class="homework-title homework-head">งาน</div>`;
+    if((preHomework[0]!==undefined) && !isDelHomework) {
+        document.documentElement.style.setProperty("--homework_row", `${preHomework.length}`);
+
+        for(const [i, item] of preHomework.entries()) {
+            const titleDiv = document.createElement("div");
+            const subDiv = document.createElement("div");
+            titleDiv.textContent = item.subject;
+            subDiv.textContent = item.desc;
+            titleDiv.className = "homework-title";
+            subDiv.className = "homework-sub";
+
+            if(await checkTeacherDb()) {
+                titleDiv.style.cursor= "pointer";
+                titleDiv.addEventListener("click", async () => {
+                    delOverlay.style.display = "block";
+                    homeworkDelNoti.style.animation = "none";
+                    homeworkDelNoti.offsetHeight;
+                    homeworkDelNoti.style.animation = "push-noti 0.2s ease-out forwards";
+                    delNotiTitle.textContent = item.subject;
+                    iFixHomework = i;
+                });
+            };
+
+            homeworkTable.appendChild(titleDiv);
+            homeworkTable.appendChild(subDiv);
+        };
+    } else if((!!loadedHomework) && !isDelHomework) {
+        document.documentElement.style.setProperty("--homework_row", `${loadedHomework.homework.length}`);
+
+        for(const [i, item] of loadedHomework.homework.entries()) {
+            const titleDiv = document.createElement("div");
+            const subDiv = document.createElement("div");
+            titleDiv.textContent = item.subject;
+            subDiv.textContent = item.desc;
+            titleDiv.className = "homework-title";
+            subDiv.className = "homework-sub";
+
+            if(await checkTeacherDb()) {
+                titleDiv.style.cursor= "pointer";
+                titleDiv.addEventListener("click", async () => {
+                    delOverlay.style.display = "block";
+                    homeworkDelNoti.style.animation = "none";
+                    homeworkDelNoti.offsetHeight;
+                    homeworkDelNoti.style.animation = "push-noti 0.2s ease-out forwards";
+                    delNotiTitle.textContent = item.subject;
+                    iFixHomework = i;
+                });
+            };
+
+            preHomework.push({
+                subject: item.subject,
+                desc: item.desc
+            });
+
+            homeworkTable.appendChild(titleDiv);
+            homeworkTable.appendChild(subDiv);
+        };
+    } else {
+        homeworkTable.innerHTML = "";
+    }
+};
+
 const termCheck = (mv, yv) => {
     if(mv>=4 && mv<=8) {
-        return(`${yv}-1`)
+        return(`${yv}-1`);
     } else if(mv>=9) {
-        return(`${yv}-2`)
+        return(`${yv}-2`);
     } else {
-        return(`${yv-1}-2`)
+        return(`${yv-1}-2`);
     };
 };
 
@@ -257,11 +348,13 @@ const clickFixCellClasses = target => {
     if(truth) {
         swapButton.style.display = "none";
         submitFix.inert = false;
+        submitFix.style.backgroundColor = "var(--submit_color)";
     } else {
         target.style.backgroundColor = "var(--soft_important)";
         target.style.boxShadow = "0 0 1.5rem 0.5rem var(--soft_important)";
         swapButton.style.display = "flex";
         submitFix.inert = true;
+        submitFix.style.backgroundColor = "var(--heavy_submit)";
     };
 };
 
@@ -377,6 +470,7 @@ const swapB = () => {
 
             swapButton.style.display = "none";
             submitFix.inert = false;
+            submitFix.style.backgroundColor = "var(--submit_color)";
             for(const date of dates) {
                 date.inert = true;
             };
@@ -449,6 +543,128 @@ monthGo.addEventListener("click", async () => {
     calendarCal(monthCount, yearCount);
 });
 
+homeworkButton.addEventListener("click", async () => {
+    homeworkFix.style.display = "none"
+    loadedHomework = await loadDateHomework(currDate);
+    preHomework = [];
+    homeworkLoad();
+
+    homeworkOverlay.style.display = "block";
+    homework.style.animation = "none";
+    void homework.offsetWidth;
+    homework.style.animation = "slide-R-to-L 0.2s ease-out forwards";
+    homeworkDate.innerHTML = `${dateCount}/${monthCount+1}/${yearCount}`;
+});
+
+homeworkOverlay.addEventListener("click", () => {
+    homework.style.animation = "none";
+    void homework.offsetWidth;
+    homework.style.animation = "slide-R-to-L 0.15s ease-out reverse forwards";
+    homeworkOverlay.style.display = "none";
+});
+
+homeworkCancel.addEventListener("click", () => {
+    isDelHomework = false;
+    homeworkOverlay.click();
+    homeworkOverlay.inert = false;
+});
+
+homeworkSave.addEventListener("click", async () => {
+    if(preHomework[0] === undefined) {
+        await deleteHomework(currDate);
+    } else {
+        await saveHomework(currDate, preHomework);
+    };
+    
+    homeworkOverlay.click();
+    homeworkOverlay.inert = false;
+    isDelHomework = false;
+});
+
+homeworkAdd.addEventListener("click", () => {
+    fixNotiTitle.textContent = `เพิ่ม`;
+    formSubject.value = "";
+    formDesc.value = "";
+
+    homeworkFixNoti.style.animation = "none";
+    homeworkFixNoti.offsetHeight;
+    homeworkFixNoti.style.animation = "push-noti 0.2s ease-out forwards";
+    isAddHomework = true;
+});
+
+closeDelNoti.addEventListener("click", () => {
+    delOverlay.style.display = "none";
+    homeworkDelNoti.style.animation = "none";
+    homeworkDelNoti.offsetHeight;
+    homeworkDelNoti.style.animation = "push-noti 0.2s ease-out reverse forwards";
+});
+
+delNotiDel.addEventListener("click", () => {
+    homeworkOverlay.inert = true;
+    homeworkFix.style.display = "flex";
+    preHomework.splice(iFixHomework, 1);
+    if(preHomework[0] === undefined) isDelHomework = true;
+    homeworkLoad();
+    closeDelNoti.click();
+});
+
+delNotiFix.addEventListener("click", () => {
+    homeworkDelNoti.style.display = "none";
+    homeworkDelNoti.style.transform = "translateX(-50%) translateY(-50%) scale(0)";
+
+    fixNotiTitle.textContent = `แก้ไข ${delNotiTitle.textContent}`;
+    formSubject.value = preHomework[iFixHomework].subject;
+    formDesc.value = preHomework[iFixHomework].desc;
+
+    homeworkFixNoti.style.animation = "none";
+    homeworkFixNoti.offsetHeight;
+    homeworkFixNoti.style.animation = "push-noti 0.2s ease-out forwards";
+});
+
+fixNotiSubmit.addEventListener("click", () => {
+    if(formSubject.value === "") {
+        formSubject.style.animation = "none";
+        void formSubject.offsetWidth;
+        formSubject.style.animation = "shake 0.3s ease-in-out";
+        return;
+    };
+    if(formDesc.value === "") {
+        formDesc.style.animation = "none";
+        void formDesc.offsetWidth;
+        formDesc.style.animation = "shake 0.3s ease-in-out";
+        return;
+    };
+
+    homeworkOverlay.inert = true;
+    homeworkFix.style.display = "flex";
+    if(isAddHomework) {
+        preHomework.push({
+            subject: formSubject.value,
+            desc: formDesc.value
+        });
+        isAddHomework = false;
+        isDelHomework = false;
+    } else {
+        preHomework[iFixHomework] = {
+            subject: formSubject.value,
+            desc: formDesc.value
+        };
+    };
+    closeFixNoti.click();
+    homeworkLoad();
+});
+
+closeFixNoti.addEventListener("click", () => {
+    delOverlay.style.display = "none";
+    homeworkDelNoti.style.display = "flex";
+    homeworkDelNoti.style.animation = "none";
+    homeworkDelNoti.offsetHeight;
+
+    homeworkFixNoti.style.animation = "none";
+    homeworkFixNoti.offsetHeight;
+    homeworkFixNoti.style.animation = "push-noti 0.2s ease-out reverse forwards";
+});
+
 swapButton.addEventListener("click", e => {
     e.preventDefault();
 
@@ -466,6 +682,7 @@ fixButton.addEventListener("click", async () => {
         };
 
         fixMode = true;
+        homeworkButton.style.display = "none";
         fixButton.style.display = "none";
         submitFix.style.display = "flex";
         classTypeForm.style.display = "flex";
@@ -476,11 +693,6 @@ fixButton.addEventListener("click", async () => {
             cellClass.style.backgroundColor = "var(--soft_soft_important)";
             cellClass.addEventListener("click", clickCellClasses[i]);
         };
-    } else {
-        overlay.style.display = "block";
-        verifyNoti.style.animation = "none";
-        verifyNoti.offsetHeight;
-        verifyNoti.style.animation = "push-noti 0.2s ease-out forwards";
     };
 });
 
@@ -497,6 +709,7 @@ submitFix.addEventListener("click", async () => {
         const fix = subjectChange;
 
         fixMode = false;
+        homeworkButton.style.display = "flex";
         fixButton.style.display = "flex";
         submitFix.style.display = "none";
         swapButton.style.display = "none";
@@ -514,16 +727,25 @@ submitFix.addEventListener("click", async () => {
             let now = await loadDateClass(fix[0].date);
             for(const [i, item] of fix[0].class.entries()) {
                 const final = item ?? now?.class?.[i] ?? null;
-                if(final === null) {
-                    continue;
-                };
+                if(final === null) continue;
                 
                 if((final.subject!=og[i].subject) || (final.teacher!=og[i].teacher) || (final.room!=og[i].room)) {
                     duplicateClass[0] = false;
                     break;
                 };
             };
-            
+
+            for(const [i, item] of fix[0].class.entries()) {
+                const final = item ?? now?.class?.[i] ?? null;
+                if(final === null) continue;
+                
+                if((final.subject==og[i].subject) && (final.teacher==og[i].teacher) && (final.room==og[i].room)) {
+                    fix[0].class[i] = null;
+                } else {
+                    fix[0].class[i] = final;
+                };
+            };
+
             if(!sameDay) {
                 og = result[(new Date(fix[1].date).getDay())-1].class;
                 now = await loadDateClass(fix[1].date);
@@ -538,9 +760,20 @@ submitFix.addEventListener("click", async () => {
                         break;
                     };
                 };
+
+                for(const [i, item] of fix[1].class.entries()) {
+                    const final = item ?? now?.class?.[i] ?? null;
+                    if(final === null) continue;
+                
+                    if((final.subject==og[i].subject) && (final.teacher==og[i].teacher) && (final.room==og[i].room)) {
+                        fix[1].class[i] = null;
+                    }   else {
+                        fix[1].class[i] = final;
+                    };
+                };
             };
         };
-        
+
         if(notSubject) {
             if(selectedType.value!=1 && selectedType.value!=loadedClass?.class_type) {
                 await saveClass(currDate, selectedType.value, null);
@@ -566,11 +799,11 @@ submitFix.addEventListener("click", async () => {
                 };
             };
         };
-        
+
         for(const item of nowDayMap.name) {
             if(item.textContent == dateCount) {
                 await beforeClassLoad(item);
-                classLoad(nowDayMap.index);
+                classLoad(nowDay);
             };
         };
 
@@ -585,27 +818,22 @@ submitFix.addEventListener("click", async () => {
             date.inert = false;
         };
         main.style.removeProperty("animation");
-    } else {
-        overlay.style.display = "block";
-        verifyNoti.style.animation = "none";
-        verifyNoti.offsetHeight;
-        verifyNoti.style.animation = "push-noti 0.2s ease-out forwards";
     };
 });
 
-clossNoti.addEventListener("click", () => {
-    overlay.style.display = "none";
-    verifyNoti.style.animation = "none";
-    verifyNoti.offsetHeight;
-    verifyNoti.style.animation = "out-noti 0.2s ease-in forwards";
+window.addEventListener("keydown", (e) => {
+    if(e.code==="Space" || e.key==="") {
+        if(document.activeElement.tagName!=="INPUT" && document.activeElement.tagName!=="TEXTAREA") {
+            e.preventDefault();
+        };
+    };
 });
 
 mon.forEach((monJr) =>
     monJr.addEventListener("click", async () => {
         if(!monJr.classList.contains("out-month") && !monJr.classList.contains("block-day")) {
             await beforeClassLoad(monJr);
-            dateCellHeader.innerHTML = `&nbsp;จ.&nbsp;${dateCount}&nbsp;${monthNames[monthCount]}&nbsp;${yearCount}`;
-            classLoad(0);
+            classLoad(1);
         };
     })
 );
@@ -613,8 +841,7 @@ tue.forEach((tueJr) =>
     tueJr.addEventListener("click", async () => {
         if(!tueJr.classList.contains("out-month") && !tueJr.classList.contains("block-day")) {
             await beforeClassLoad(tueJr);
-            dateCellHeader.innerHTML = `&nbsp;อ.&nbsp;${dateCount}&nbsp;${monthNames[monthCount]}&nbsp;${yearCount}`;
-            classLoad(1);
+            classLoad(2);
         };
     })
 );
@@ -622,8 +849,7 @@ wed.forEach((wedJr) =>
     wedJr.addEventListener("click", async () => {
         if(!wedJr.classList.contains("out-month") && !wedJr.classList.contains("block-day")) {
             await beforeClassLoad(wedJr);
-            dateCellHeader.innerHTML = `&nbsp;พ.&nbsp;${dateCount}&nbsp;${monthNames[monthCount]}&nbsp;${yearCount}`;
-            classLoad(2);
+            classLoad(3);
         };
     })
 );
@@ -631,8 +857,7 @@ thu.forEach((thuJr) =>
     thuJr.addEventListener("click", async () => {
         if(!thuJr.classList.contains("out-month") && !thuJr.classList.contains("block-day")) {
             await beforeClassLoad(thuJr);
-            dateCellHeader.innerHTML = `&nbsp;พฤ.&nbsp;${dateCount}&nbsp;${monthNames[monthCount]}&nbsp;${yearCount}`;
-            classLoad(3);
+            classLoad(4);
         };
     })
 );
@@ -640,8 +865,7 @@ fri.forEach((friJr) =>
     friJr.addEventListener("click", async () => {
         if(!friJr.classList.contains("out-month") && !friJr.classList.contains("block-day")) {
             await beforeClassLoad(friJr);
-            dateCellHeader.innerHTML = `&nbsp;ศ.&nbsp;${dateCount}&nbsp;${monthNames[monthCount]}&nbsp;${yearCount}`;
-            classLoad(4);
+            classLoad(5);
         };
     })
 );
@@ -658,11 +882,11 @@ formClassTypes.forEach((formClassType) =>
 
 const classType = await loadClassType();
 const dayMap = {
-    1: {name: mon, index: 0},
-    2: {name: tue, index: 1},
-    3: {name: wed, index: 2},
-    4: {name: thu, index: 3},
-    5: {name: fri, index: 4}
+    1: {name: mon, nameThS: "จ.", nameThL: "จันทร์"},
+    2: {name: tue, nameThS: "อ.", nameThL: "อังคาร"},
+    3: {name: wed, nameThS: "พ.", nameThL: "พุธ"},
+    4: {name: thu, nameThS: "พฤ.", nameThL: "พฤหัสฯ"},
+    5: {name: fri, nameThS: "ศ.", nameThL: "ศุกร์"}
 };
 
 let fixClass = [
@@ -705,18 +929,16 @@ let monthNames = [
 ];
 let monthCount = new Date().getMonth();
 let dateCount;
-let dayThNames = [
-    "จันทร์",
-    "อังคาร",
-    "พุธ",
-    "พฤหัสฯ",
-    "ศุกร์"
-];
 let currDate;
 let term = termCheck(monthCount, yearCount);
 let fixMode = false;
 let swapMode = false;
+let isAddHomework = false;
+let isDelHomework = false;
 let loadedClass;
+let loadedHomework;
+let preHomework;
+let iFixHomework;
 let clickCellClasses = Array(11);
 
 year.textContent = yearCount;
