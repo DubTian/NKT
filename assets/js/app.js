@@ -905,6 +905,8 @@ resetButton.addEventListener("click", async () => {
             dayTypeForm.style.display = "flex";
             swapButton.innerHTML = `<img src="./assets/pictures/swap.webp" alt="">สลับกับ`;
             swapButton.style.display = "none";
+            submitFix.inert = false;
+            submitFix.style.backgroundColor = "var(--submit_color)";
             
             swapMode = false;
             subjectChange = Array.from({length:2}, () => {
@@ -919,7 +921,7 @@ resetButton.addEventListener("click", async () => {
             if(dayTypeForm.value === "ปกติ") {
                 for(const [i, item] of cellClasses.entries()) {
                     item.removeEventListener("click", clickCellClasses[i]);
-                    clickCellClasses[i] = () => clickFixCellClasses(cellClass);
+                    clickCellClasses[i] = () => clickFixCellClasses(item);
                     item.addEventListener("click", clickCellClasses[i]);
                     item.style.cursor = "pointer";
                     item.style.backgroundColor = "var(--soft_soft_important)";
