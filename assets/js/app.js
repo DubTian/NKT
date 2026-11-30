@@ -41,6 +41,7 @@ const swapButton = document.getElementById("swapButton");
 const fixButton = document.getElementById("fixButton");
 const submitFix = document.getElementById("submitFix");
 const dayTypeForm = document.getElementById("dayTypeForm");
+const resetButton = document.getElementById("resetButton");
 
 const homeworkDelNoti = document.getElementById("homeworkDelNoti");
 const delNotiTitle = document.getElementById("delNotiTitle");
@@ -221,7 +222,7 @@ const beforeClassLoad = async (target) => {
     };
 };
 
-const classLoad = async (day) => {
+const classLoad = day => {
     classDay.textContent = dayMap[day].nameThL;
     
     if(window.matchMedia("(min-width: 768px)").matches) {
@@ -249,7 +250,24 @@ const classLoad = async (day) => {
                     item.teacher.innerHTML = loadedClass.class[i].teacher;
                     item.room.innerHTML = loadedClass.class[i].room;
                 };
-            };  
+            };
+        };
+        if((fixClass[0].date===fixClass[1].date) && swapMode) {
+            for(const [i, item] of classes.entries()) {
+                if(subjectChange[0].class[i] !== null) {
+                    item.subject.innerHTML = subjectChange[0].class[i].subject;
+                    item.teacher.innerHTML = subjectChange[0].class[i].teacher;
+                    item.room.innerHTML = subjectChange[0].class[i].room;
+                };
+            };
+        } else if(swapMode) {
+            for(const [i, item] of classes.entries()) {
+                if(subjectChange[1].class[i] !== null) {
+                    item.subject.innerHTML = subjectChange[1].class[i].subject;
+                    item.teacher.innerHTML = subjectChange[1].class[i].teacher;
+                    item.room.innerHTML = subjectChange[1].class[i].room;
+                };
+            };
         };
         if(dayTypeForm.value !== "ปกติ") {
             for(const item of classes) {
@@ -342,8 +360,9 @@ const termCheck = (mv, yv) => {
 };
 
 const termChange = async (mv, yv) => {
-    if(term !== termCheck(mv, yv)) {
-        term = termCheck(mv, yv);
+    const preTerm = termCheck(mv, yv);
+    if(term !== preTerm) {
+        term = preTerm;
         result = await loadNormalClass(term);
     };
 };
@@ -405,6 +424,7 @@ const swapA = () => {
             swapButton.textContent = "ตกลง";
             swapButton.style.display = "none";
             dayTypeForm.style.display = "none";
+            resetButton.style.display = "block";
 
             for(const [j, target] of cellClasses.entries()) {
                 target.removeEventListener("click", clickCellClasses[j]);
@@ -422,21 +442,19 @@ const swapA = () => {
     };
 };
 
-const swapB = () => {
+const swapB = async () => {
     for(const [i, item] of cellClasses.entries()) {
         if(item.style.backgroundColor === "var(--soft_important)") {
             const part1 = fixClass[0].date.split("-").map(Number);
             const part2 = currDate.split("-").map(Number);
-            if(termCheck(part1[1]-1, part1[0]+543) !== termCheck(part2[1]-1, part2[0]+543)) return;
+            const normal = await loadNormalClass(term);
+            if((termCheck(part1[1]-1, part1[0]+543)!==termCheck(part2[1]-1, part2[0]+543)) || (normal[0]===undefined)) return;
 
             fixClass[1].date = currDate;
             fixClass[1].class = i+1;
             fixClass[1].subject = classes[i].subject.textContent;
             fixClass[1].teacher = classes[i].teacher.textContent;
             fixClass[1].room = classes[i].room.textContent;
-
-            swapMode = false;
-            swapButton.innerHTML = `<img src="./assets/pictures/swap.webp" alt="">สลับกับ`;
 
             for(const [j, target] of cellClasses.entries()) {
                 target.removeEventListener("click", clickCellClasses[j]);
@@ -486,8 +504,12 @@ const swapB = () => {
                 };
             };
 
-            dayTypeForm.style.display = "flex";
+            classLoad(new Date(currDate).getDay());
+            
+            swapMode = false;
+            swapButton.innerHTML = `<img src="./assets/pictures/swap.webp" alt="">สลับกับ`;
             swapButton.style.display = "none";
+            dayTypeForm.style.display = "flex";
             submitFix.inert = false;
             submitFix.style.backgroundColor = "var(--submit_color)";
             for(const date of dates) {
@@ -530,9 +552,9 @@ yearGo.addEventListener("click", async () => {
 });
 
 monthBack.addEventListener("click", async () => {
-    if(monthCount===0){
+    if(monthCount === 0){
         monthCount = 11;
-        if(yearCount===2490) {
+        if(yearCount === 2490) {
             yearCount = new Date().getFullYear()+544;
         } else {
             yearCount--;
@@ -546,9 +568,9 @@ monthBack.addEventListener("click", async () => {
     calendarCal(monthCount, yearCount);
 });
 monthGo.addEventListener("click", async () => {
-    if(monthCount===11){
+    if(monthCount === 11){
         monthCount = 0;
-        if(yearCount===new Date().getFullYear()+544) {
+        if(yearCount === new Date().getFullYear()+544) {
             yearCount = 2490;
         } else {
             yearCount++;
@@ -724,16 +746,17 @@ submitFix.addEventListener("click", async () => {
         main.style.animation = "2s loading linear infinite";
 
         const selectedType = Array.from(classTypeForm).find(item => item.checked);
-        const notSubject = subjectChange[0].class.every(item => item===null);
-        const sameDay = fixClass[0].date === fixClass[1].date;
+        const fix = subjectChange;
+        const notSubject = fix[0].class.every(item => item===null);
+        const sameDay = fix[0].date === fix[1].date;
         const nowDay = new Date(currDate).getDay();
         const nowDayMap = dayMap[nowDay];
         const duplicateClass = Array.from({length:2}, () => true)
-        const fix = subjectChange;
 
         fixMode = false;
         homeworkButton.style.display = "flex";
         fixButton.style.display = "flex";
+        resetButton.style.display = "none";
         submitFix.style.display = "none";
         dayTypeForm.style.display = "none";
         swapButton.style.display = "none";
@@ -852,9 +875,12 @@ submitFix.addEventListener("click", async () => {
 });
 
 dayTypeForm.addEventListener("change", () => {
+    resetButton.style.display = "block";
     classLoad(new Date(currDate).getDay());
+
     if(dayTypeForm.value !== "ปกติ") {
-        for(const item of cellClasses) {
+        for(const [i, item] of cellClasses.entries()) {
+            item.removeEventListener("click", clickCellClasses[i]);
             item.style.removeProperty("background-color");
             item.style.removeProperty("box-shadow");
             item.style.removeProperty("cursor");
@@ -866,11 +892,50 @@ dayTypeForm.addEventListener("change", () => {
         for(const [i, item] of cellClasses.entries()) {
             item.removeEventListener("click", clickCellClasses[i]);
             clickCellClasses[i] = () => clickFixCellClasses(item);
+            item.addEventListener("click", clickCellClasses[i]);
             item.style.cursor = "pointer";
             item.style.backgroundColor = "var(--soft_soft_important)";
-            item.addEventListener("click", clickCellClasses[i]);
         };
     };
+});
+
+resetButton.addEventListener("click", async () => {
+    for(const item of dayMap[new Date(currDate).getDay()].name) {
+        if(item.textContent == dateCount) {
+            dayTypeForm.style.display = "flex";
+            swapButton.innerHTML = `<img src="./assets/pictures/swap.webp" alt="">สลับกับ`;
+            swapButton.style.display = "none";
+            
+            swapMode = false;
+            subjectChange = Array.from({length:2}, () => {
+                return {
+                    date: null,
+                    class: Array(11).fill(null)
+                };
+            });
+            await beforeClassLoad(item);
+            classLoad(new Date(currDate).getDay());
+
+            if(dayTypeForm.value === "ปกติ") {
+                for(const [i, item] of cellClasses.entries()) {
+                    item.removeEventListener("click", clickCellClasses[i]);
+                    clickCellClasses[i] = () => clickFixCellClasses(cellClass);
+                    item.addEventListener("click", clickCellClasses[i]);
+                    item.style.cursor = "pointer";
+                    item.style.backgroundColor = "var(--soft_soft_important)";
+                    item.style.boxShadow = "none";
+                };
+            } else {item
+                for(const [i, item] of cellClasses.entries()) {
+                    item.removeEventListener("click", clickCellClasses[i]);
+                    item.style.removeProperty("cursor");
+                    item.style.removeProperty("background-color");
+                    item.style.removeProperty("box-shadow");
+                };
+            };
+        };
+    };
+    resetButton.style.display = "none";
 });
 
 window.addEventListener("keydown", (e) => {
@@ -927,6 +992,9 @@ formClassTypes.forEach((formClassType) =>
         if(formClassType.checked) {
             for(const [i, cellTime] of cellTimes.entries()) {
                 cellTime.textContent = classType[`${formClassType.value-1}`][`hour${i+1}`];
+            };
+            if(fixMode) {
+                resetButton.style.display = "block";
             };
         };
     })

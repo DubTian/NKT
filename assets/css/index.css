@@ -10,6 +10,7 @@
     --second_color: #E9ECEF;
     --text_color: #000000;
     --hover_second: #ffffff;
+
     --important_color: #FF1229;
     --submit_color: #3BFA1E;
     --swap_color: #FF9D14;
@@ -18,11 +19,12 @@
     --heavy_first: #282D33;
     --heavy_second: #DEE2E3;
     --haevy_heavy_second: #D2D5D6;
+    --button_active: #D4D4D4;
+
     --soft_important: #FF3044;
     --soft_soft_important: #FF4A5C;
     --heavy_important: #A3121E;
     --heavy_submit: #32D91A;
-    --button_active: #D4D4D4;
 
     --header_height: 0px;
     --homework_row: 0;
@@ -241,23 +243,24 @@ nav div{
     cursor: default;
 }
 
-.miniButton {
+.mini-button {
     position: absolute;
-    right: 2%;
+    top: 50%;
+    transform: translateY(-50%);
     aspect-ratio: 1/1;
     height: 1.8rem;
     border-radius: 4px;
-    background-color: var(--swap_color);
     cursor: pointer;
+    user-select: none;
     transition: transform 0.15s ease-out;
 }
 
-.miniButton:hover {
-    transform: scale(1.1);
+.mini-button:hover {
+    transform: translateY(-50%) scale(1.1);
 }
 
-.miniButton:active {
-    transform: scale(0.9);
+.mini-button:active {
+    transform: translateY(-50%) scale(0.9);
     opacity: 50%;
 }
 
@@ -339,6 +342,7 @@ nav div{
     color: var(--hover_second);
     background: transparent;
     cursor: pointer;
+    user-select: none;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.1s ease-out;
 }
@@ -383,6 +387,7 @@ nav div{
     font-family: "Noto Sans Thai";
     background-color: transparent;
     cursor: pointer;
+    user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -411,7 +416,7 @@ nav div{
     position: fixed;
     top: 0%;
     left: 0%;
-    height: 100vh;
+    height: 100%;
     width: 100%;
     background-color: var(--text_color);
     opacity: 0.4;
@@ -526,6 +531,11 @@ nav div{
     font-family: "Noto Sans Thai";
     font-size: 1.2rem;
     font-weight: 450;
+}
+
+#homeworkButton {
+    right: 2%;
+    background-color: var(--swap_color);
 }
 
 #cellButton{
@@ -710,6 +720,13 @@ nav div{
     opacity: 100%;
 }
 
+#resetButton {
+    display: none;
+    right: 12%;
+    border: 1px solid var(--first_color);
+    background-color: var(--second_color);
+}
+
 #delOverlay{
     z-index: 2;
 }
@@ -889,7 +906,7 @@ nav div{
     .out-month:hover{
         font-size: 2rem;
     }
-    .miniButton {
+    .mini-button {
         height: 3rem;
         border-radius: 8px;
     }
@@ -1018,6 +1035,10 @@ nav div{
         border: 2px solid var(--first_color);
         padding: 0.4rem 0 0.4rem 0.5rem;
     }
+    #resetButton {
+        right: 25%;
+        border: 2px solid var(--first_color);
+    }
     #delNotiTitle{
         margin-bottom: 0.8rem;
         font-size: 1.8rem;
@@ -1069,7 +1090,7 @@ nav div{
     .calendar-block{
         outline: 0.25vw solid var(--first_color);
     }
-    .miniButton {
+    .mini-button {
         height: 4rem;
         border-radius: 10px;
     }
@@ -1331,6 +1352,9 @@ nav div{
     #dayTypeForm{
         min-width: 17%;
         padding: 0.5rem 0 0.5rem 1rem;
+    }
+    #resetButton {
+        right: 30%;
     }
     #swapButton img{
         height: 1.8rem;
