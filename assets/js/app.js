@@ -416,9 +416,9 @@ const swapA = () => {
         if(item.style.backgroundColor === "var(--soft_important)") {
             fixClass[0].date = currDate;
             fixClass[0].class = i+1;
-            fixClass[0].subject = classes[i].subject.textContent;
-            fixClass[0].teacher = classes[i].teacher.textContent;
-            fixClass[0].room = classes[i].room.textContent;
+            fixClass[0].subject = classes[i].subject.innerHTML;
+            fixClass[0].teacher = classes[i].teacher.innerHTML;
+            fixClass[0].room = classes[i].room.innerHTML;
 
             swapMode = true;
             swapButton.textContent = "ตกลง";
@@ -452,9 +452,9 @@ const swapB = async () => {
 
             fixClass[1].date = currDate;
             fixClass[1].class = i+1;
-            fixClass[1].subject = classes[i].subject.textContent;
-            fixClass[1].teacher = classes[i].teacher.textContent;
-            fixClass[1].room = classes[i].room.textContent;
+            fixClass[1].subject = classes[i].subject.innerHTML;
+            fixClass[1].teacher = classes[i].teacher.innerHTML;
+            fixClass[1].room = classes[i].room.innerHTML;
 
             for(const [j, target] of cellClasses.entries()) {
                 target.removeEventListener("click", clickCellClasses[j]);
@@ -748,7 +748,7 @@ submitFix.addEventListener("click", async () => {
         const selectedType = Array.from(classTypeForm).find(item => item.checked);
         const fix = subjectChange;
         const notSubject = fix[0].class.every(item => item===null);
-        const sameDay = fix[0].date === fix[1].date;
+        const sameDay = fixClass[0].date === fixClass[1].date;
         const nowDay = new Date(currDate).getDay();
         const nowDayMap = dayMap[nowDay];
         const duplicateClass = Array.from({length:2}, () => true)
