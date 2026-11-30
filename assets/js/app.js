@@ -860,6 +860,22 @@ submitFix.addEventListener("click", async () => {
             };
         };
 
+        fixClass = [
+            {
+                date: null,
+                class: null,
+                subject: null,
+                teacher: null,
+                room: null
+            },
+            {
+                date: null,
+                class: null,
+                subject: null,
+                teacher: null,
+                room: null
+            }
+        ];
         subjectChange = Array.from({length:2}, () => {
             return {
                 date: null,
@@ -902,21 +918,52 @@ dayTypeForm.addEventListener("change", () => {
 resetButton.addEventListener("click", async () => {
     for(const item of dayMap[new Date(currDate).getDay()].name) {
         if(item.textContent == dateCount) {
+            for(const date of dates) {
+                date.inert = true;
+            };
+
             dayTypeForm.style.display = "flex";
             swapButton.innerHTML = `<img src="./assets/pictures/swap.webp" alt="">สลับกับ`;
             swapButton.style.display = "none";
             submitFix.inert = false;
             submitFix.style.backgroundColor = "var(--submit_color)";
             
-            swapMode = false;
             subjectChange = Array.from({length:2}, () => {
                 return {
                     date: null,
                     class: Array(11).fill(null)
                 };
             });
-            await beforeClassLoad(item);
-            classLoad(new Date(currDate).getDay());
+            
+            if(swapMode) {
+                for(const target of dates) {
+                    if((target.textContent==Number(fixClass[0].date.split('-')[2])) && !(target.classList.contains("out-month"))) {  
+                        await beforeClassLoad(target);
+                        classLoad(new Date(fixClass[0].date).getDay());
+                        break;
+                    };
+                };
+            } else {
+                await beforeClassLoad(item);
+                classLoad(new Date(currDate).getDay());
+            };
+
+            fixClass = [
+                {
+                    date: null,
+                    class: null,
+                    subject: null,
+                    teacher: null,
+                    room: null
+                },
+                {
+                    date: null,
+                    class: null,
+                    subject: null,
+                    teacher: null,
+                    room: null
+                }
+            ];
 
             if(dayTypeForm.value === "ปกติ") {
                 for(const [i, item] of cellClasses.entries()) {
@@ -927,7 +974,7 @@ resetButton.addEventListener("click", async () => {
                     item.style.backgroundColor = "var(--soft_soft_important)";
                     item.style.boxShadow = "none";
                 };
-            } else {item
+            } else {
                 for(const [i, item] of cellClasses.entries()) {
                     item.removeEventListener("click", clickCellClasses[i]);
                     item.style.removeProperty("cursor");
@@ -935,6 +982,9 @@ resetButton.addEventListener("click", async () => {
                     item.style.removeProperty("box-shadow");
                 };
             };
+
+            swapMode = false;
+            break;
         };
     };
     resetButton.style.display = "none";
