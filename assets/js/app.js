@@ -179,7 +179,7 @@ const calendarCal = (monthCount, yearCount) => {
     for(const target of dates) {
         target.style.removeProperty("color");
         target.style.removeProperty("font-weight");
-        if(target.textContent==nowDate && monthCount===nowMonth && yearCount-543===nowYear) {
+        if(target.textContent==nowDate && !target.classList.contains("out-month") && monthCount===nowMonth && yearCount-543===nowYear) {
             target.style.color = "var(--important_color)";
             target.style.fontWeight = "400";
         };
